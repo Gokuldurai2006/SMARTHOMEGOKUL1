@@ -1,0 +1,106 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyOEeoMEJhN25alO9zokh4K0",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/Gokuldurai2006/SMARTHOMEGOKUL1/blob/main/SMARTHOME\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {
+        "id": "vmPLpuixCRYZ"
+      },
+      "outputs": [],
+      "source": [
+        "using UnityEngine;\n",
+        "using UnityEngine.UI;\n",
+        "using UnityEngine.Networking;\n",
+        "using System.Collections;\n",
+        "\n",
+        "public class ThingSpeakReader : MonoBehaviour\n",
+        "{\n",
+        "    public Text temperatureText;\n",
+        "    public Text humidityText;\n",
+        "    public Text gasText;\n",
+        "    public Text lightText;\n",
+        "    public Text motionText;\n",
+        "\n",
+        "    // Replace with your channel ID and Read API Key if private\n",
+        "    private string channelID = \"3120664\";\n",
+        "    private string readAPIKey = \"\"; // Leave empty if public\n",
+        "    private string url;\n",
+        "\n",
+        "    void Start()\n",
+        "    {\n",
+        "        // Build URL for ThingSpeak JSON feed (last entry)\n",
+        "        url = $\"https://api.thingspeak.com/channels/{channelID}/feeds.json?results=1\";\n",
+        "        if (!string.IsNullOrEmpty(readAPIKey))\n",
+        "        {\n",
+        "            url += $\"&api_key={readAPIKey}\";\n",
+        "        }\n",
+        "\n",
+        "        StartCoroutine(FetchDataFromThingSpeak());\n",
+        "    }\n",
+        "\n",
+        "    IEnumerator FetchDataFromThingSpeak()\n",
+        "    {\n",
+        "        while (true)\n",
+        "        {\n",
+        "            UnityWebRequest www = UnityWebRequest.Get(url);\n",
+        "            yield return www.SendWebRequest();\n",
+        "\n",
+        "            if (www.result == UnityWebRequest.Result.Success)\n",
+        "            {\n",
+        "                string json = www.downloadHandler.text;\n",
+        "                ParseData(json);\n",
+        "            }\n",
+        "            else\n",
+        "            {\n",
+        "                Debug.LogError(\"Error fetching data: \" + www.error);\n",
+        "            }\n",
+        "\n",
+        "            yield return new WaitForSeconds(15); // same as ESP32 upload rate\n",
+        "        }\n",
+        "    }\n",
+        "\n",
+        "    void ParseData(string json)\n",
+        "    {\n",
+        "        JSONObject obj = new JSONObject(json);\n",
+        "        var feeds = obj[\"feeds\"].list;\n",
+        "        if (feeds.Count > 0)\n",
+        "        {\n",
+        "            JSONObject feed = feeds[0];\n",
+        "            temperatureText.text = \"Temp: \" + feed[\"field1\"].str + \" °C\";\n",
+        "            humidityText.text = \"Humidity: \" + feed[\"field2\"].str + \" %\";\n",
+        "            gasText.text = \"Gas: \" + feed[\"field3\"].str;\n",
+        "            lightText.text = \"Light: \" + feed[\"field4\"].str;\n",
+        "            motionText.text = \"Motion: \" + (feed[\"field5\"].str == \"1\" ? \"Detected\" : \"None\");\n",
+        "        }\n",
+        "    }\n",
+        "}\n"
+      ]
+    }
+  ]
+}
