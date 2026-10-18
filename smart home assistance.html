@@ -1,0 +1,726 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Home Intelligence</title>
+<style>
+:root {
+  --bg:#0b1020; --sidebar:#0d1628; --panel:#131e32;
+  --panel2:#1a2940; --line:#293b55; --text:#edf4ff;
+  --muted:#9bacc4; --blue:#76b5ff; --green:#49dda5;
+  --yellow:#ffd078; --red:#ff7186;
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--text);
+  font:14px/1.5 Inter,Segoe UI,Arial,sans-serif }
+button,input,select { font:inherit }
+button { cursor:pointer; color:var(--text); background:var(--panel2);
+  border:1px solid var(--line); border-radius:9px; padding:9px 12px }
+button:hover { border-color:var(--blue) }
+button:focus-visible,input:focus-visible,select:focus-visible {
+  outline:2px solid var(--blue); outline-offset:2px
+}
+button.primary { background:#245ba8; border-color:#3979c9 }
+button.danger { border-color:#873c50; color:#ffb3c0 }
+button.small { padding:6px 9px; font-size:12px }
+.app { display:flex; min-height:100vh }
+aside { width:228px; flex-shrink:0; padding:23px 15px;
+  background:var(--sidebar); border-right:1px solid var(--line) }
+.brand { font-size:18px; font-weight:800; margin-bottom:4px }
+.brand span { color:var(--blue) }
+.muted,.sub { color:var(--muted); font-size:12px }
+nav { display:grid; gap:6px; margin-top:27px }
+nav a { color:var(--muted); text-decoration:none; padding:11px;
+  border-radius:9px }
+nav a:hover,nav a.active { color:var(--text); background:var(--panel2) }
+.note { border:1px solid var(--line); border-radius:11px;
+  padding:12px; margin-top:28px; color:var(--muted); font-size:12px }
+main { flex:1; min-width:0; padding:27px; max-width:1700px; margin:0 auto; width:100% }
+header { display:flex; justify-content:space-between; align-items:center;
+  gap:16px; flex-wrap:wrap; margin-bottom:23px }
+h1 { font-size:26px; margin:0 0 5px }
+h2 { font-size:17px; margin:0 0 12px }
+h3 { font-size:15px; margin:0 }
+.actions { display:flex; flex-wrap:wrap; gap:8px }
+.section { margin-bottom:25px; scroll-margin-top:18px }
+.section-title { display:flex; justify-content:space-between; align-items:center;
+  flex-wrap:wrap; gap:10px; margin-bottom:14px }
+.grid { display:grid; gap:15px }
+.stats { grid-template-columns:repeat(4,minmax(0,1fr)); margin-bottom:16px }
+.two { grid-template-columns:minmax(0,1.3fr) minmax(270px,1fr) }
+.panel,.stat { background:var(--panel); border:1px solid var(--line);
+  border-radius:14px; padding:18px; min-width:0 }
+.stat-label { color:var(--muted); font-size:12px }
+.stat-value { font-size:25px; font-weight:750; margin:9px 0 5px;
+  overflow-wrap:anywhere }
+.pill { display:inline-block; border-radius:20px; padding:4px 9px;
+  font-size:11px; font-weight:700; background:#173a34; color:#8df0c8 }
+.pill.warn { background:#49391e; color:#ffda91 }
+.pill.bad { background:#492331; color:#ffabb9 }
+.pill.neutral { background:#26354a; color:#b8c9df }
+.room-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.room-head { display:flex; justify-content:space-between; gap:10px; align-items:start }
+.room-icon { font-size:25px; margin-bottom:7px }
+.temp { font-size:29px; font-weight:750; margin:13px 0 1px }
+.devices { display:grid; gap:8px; margin:15px 0 }
+.device { display:flex; justify-content:space-between; align-items:center;
+  gap:10px; padding:9px 10px; background:var(--panel2); border-radius:9px }
+.device button { padding:4px 8px; font-size:11px }
+.room-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px }
+.room-actions button { font-size:11px; padding:7px }
+label { display:block; color:var(--muted); font-size:12px; margin:12px 0 5px }
+input,select { width:100%; padding:9px 10px; color:var(--text);
+  background:var(--panel2); border:1px solid var(--line); border-radius:8px }
+input[type=checkbox] { width:auto; accent-color:var(--blue) }
+.form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 12px }
+.row { display:flex; align-items:center; justify-content:space-between; gap:10px }
+.meter { height:7px; border-radius:8px; overflow:hidden; background:#2a3950 }
+.meter > div { height:100%; background:var(--blue); border-radius:8px }
+.meter-row { margin:14px 0 }
+.meter-label { display:flex; justify-content:space-between; gap:8px;
+  margin-bottom:7px; font-size:12px }
+.alert { border:1px solid var(--line); border-radius:10px;
+  background:var(--panel2); padding:11px 12px; margin-bottom:9px;
+  overflow-wrap:anywhere }
+.alert.ok { border-color:#285647 }
+.alert.warn { border-color:#765d2d }
+.alert.bad { border-color:#8d3d51; background:#351d2b }
+.alert strong { display:block; margin-bottom:3px }
+canvas { width:100%; height:225px; display:block }
+.table-wrap { overflow-x:auto }
+table { border-collapse:collapse; width:100%; min-width:460px; font-size:12px }
+th,td { padding:11px 9px; text-align:left; border-bottom:1px solid var(--line) }
+th { color:var(--muted); font-weight:600 }
+.empty { padding:18px 0; color:var(--muted); font-size:13px }
+footer { color:var(--muted); font-size:11px; padding:8px 0 20px }
+@media(max-width:1050px) {
+  .stats { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .two { grid-template-columns:1fr }
+}
+@media(max-width:720px) {
+  .app { display:block }
+  aside { width:100%; border-right:0; border-bottom:1px solid var(--line); padding:14px }
+  nav { display:flex; flex-wrap:wrap; margin-top:13px }
+  nav a { padding:7px; font-size:12px }
+  .note { display:none }
+  main { padding:16px }
+  .room-grid { grid-template-columns:1fr }
+  h1 { font-size:22px }
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand">⌂ <span>HOME</span> INTELLIGENCE</div>
+  <div class="muted">Smart Home Management</div>
+  <nav>
+    <a href="#overview" class="active">▦ Overview</a>
+    <a href="#rooms">⌂ Rooms</a>
+    <a href="#automation">⚙ Automation</a>
+    <a href="#energy">ϟ Energy Analytics</a>
+    <a href="#safety">⚠ Safety Center</a>
+    <a href="#predictions">◈ Predictions</a>
+    <a href="#activity">◷ Activity History</a>
+  </nav>
+  <div class="note">
+    <strong>DEMO ENVIRONMENT</strong>
+    <p>Every sensor reading, appliance state, prediction and alert is simulated in software.</p>
+    <p>No real devices are connected.</p>
+    <span id="saveStatus">Local storage enabled when available</span>
+  </div>
+</aside>
+
+<main>
+<header>
+  <div>
+    <h1>Smart Home Dashboard</h1>
+    <div class="muted">Comfort, energy efficiency, home needs and safety.</div>
+    <div class="sub" id="clock"></div>
+  </div>
+  <div class="actions">
+    <button class="primary" onclick="simulate()">Run simulation</button>
+    <button onclick="exportCSV()">Export CSV</button>
+    <button onclick="resetDemo()">Reset demo</button>
+  </div>
+</header>
+
+<section id="overview" class="section">
+  <div class="stats grid">
+    <div class="stat"><div class="stat-label">Occupied rooms</div>
+      <div class="stat-value" id="occupied">0 / 4</div><div class="muted">Simulated presence</div></div>
+    <div class="stat"><div class="stat-label">Current estimated load</div>
+      <div class="stat-value" id="power">0 W</div><div class="muted">Assumed appliance wattages</div></div>
+    <div class="stat"><div class="stat-label">Estimated energy today</div>
+      <div class="stat-value" id="energy">0.00 kWh</div><div class="muted">Based on simulated usage</div></div>
+    <div class="stat"><div class="stat-label">Needs satisfaction</div>
+      <div class="stat-value" id="satisfaction">0%</div><div class="muted" id="satisfactionText">Rule-based assessment</div></div>
+  </div>
+  <div class="panel">
+    <div class="section-title"><h2>Home status</h2><span id="homeBadge" class="pill">NORMAL</span></div>
+    <div class="stats grid" style="margin-bottom:0">
+      <div><div class="muted">Average room temperature</div><div class="stat-value" id="avgTemp">--</div></div>
+      <div><div class="muted">Fridge temperature</div><div class="stat-value" id="fridgeSummary">4°C</div></div>
+      <div><div class="muted">Mains supply</div><div class="stat-value" id="mainsSummary">Available</div></div>
+      <div><div class="muted">Door lock</div><div class="stat-value" id="lockSummary">Locked</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="rooms" class="section">
+  <div class="section-title"><div><h2>Room intelligence</h2>
+    <div class="muted">Control simulated occupancy and temperature.</div></div>
+    <span class="pill neutral" id="modeBadge">AUTO MODE</span>
+  </div>
+  <div id="roomGrid" class="grid room-grid"></div>
+</section>
+
+<section id="automation" class="section">
+  <div class="grid two">
+    <div class="panel">
+      <h2>Automation settings</h2>
+      <div class="muted">Rules are applied to simulated room readings.</div>
+      <label><input id="autoMode" type="checkbox" checked onchange="changeAuto()"> Enable automatic appliance rules</label>
+      <div class="form-grid">
+        <div><label for="fanThreshold">Fan threshold (°C)</label><input id="fanThreshold" type="number" min="16" max="38" step="1" value="28"></div>
+        <div><label for="acThreshold">AC threshold (°C)</label><input id="acThreshold" type="number" min="18" max="40" step="1" value="31"></div>
+        <div><label for="targetTemp">AC target (°C)</label><input id="targetTemp" type="number" min="16" max="30" step="1" value="25"></div>
+        <div><label for="electricityRate">Electricity rate (₹/kWh)</label><input id="electricityRate" type="number" min="0" max="100" step=".1" value="8"></div>
+      </div>
+      <div class="actions" style="margin-top:15px">
+        <button class="primary" onclick="applySettings()">Apply settings</button>
+        <button onclick="restoreAutomation()">Restore defaults</button>
+      </div>
+      <p class="muted">These are demonstration values, not universal comfort, medical, or safety recommendations.</p>
+    </div>
+    <div class="panel">
+      <h2>Current automation rules</h2>
+      <div class="alert">💡 <strong>Lighting</strong>Light ON when a room is occupied; OFF when empty.</div>
+      <div class="alert">🌀 <strong>Fan</strong>Fan ON when occupied and temperature reaches the configured threshold.</div>
+      <div class="alert">❄️ <strong>Air conditioning</strong>AC starts above its configured threshold and stops at or below the target temperature.</div>
+      <div class="alert">📺 <strong>Television</strong>Simulated TV turns off when all rooms are empty.</div>
+      <div class="muted">Manual mode pauses automatic changes; use each room's controls to test devices.</div>
+    </div>
+  </div>
+</section>
+
+<section id="energy" class="section">
+  <div class="grid two">
+    <div class="panel">
+      <h2>Power trend</h2>
+      <div class="muted">Recent simulated load readings.</div>
+      <canvas id="chart" aria-label="Simulated power trend"></canvas>
+      <div class="muted">Trend points are collected when you run the simulation.</div>
+    </div>
+    <div class="panel">
+      <h2>Energy analysis</h2>
+      <div class="stat-label">Projected 24-hour consumption</div>
+      <div class="stat-value" id="projected">-- kWh</div>
+      <div class="stat-label">Projected cost at configured rate</div>
+      <div class="stat-value" id="cost">₹0.00</div>
+      <div class="alert" id="energyInsight">Run the simulation to create an estimate.</div>
+      <div id="loadBreakdown"></div>
+    </div>
+  </div>
+</section>
+
+<section id="safety" class="section">
+  <div class="grid two">
+    <div class="panel">
+      <h2>Safety center</h2>
+      <div class="muted">Test software alerts and simulated infrastructure.</div>
+      <div id="alerts" style="margin-top:14px"></div>
+      <div class="actions">
+        <button class="danger" onclick="toggleGas()">Test gas leak</button>
+        <button onclick="toggleFridge()">Test fridge temperature</button>
+        <button onclick="toggleMains()">Toggle mains</button>
+        <button onclick="toggleLock()">Lock / unlock door</button>
+        <button onclick="toggleBattery()">Test low battery</button>
+      </div>
+      <p class="muted">The test alerts are not connected to real safety systems. Never rely on this demo in an emergency.</p>
+    </div>
+    <div class="panel">
+      <h2>Household needs</h2>
+      <div class="muted">Rule-based evaluation of demo conditions.</div>
+      <div id="needsList" style="margin-top:14px"></div>
+      <div class="alert bad" id="safetyNote">Safety conditions are assessed separately from the needs score.</div>
+    </div>
+  </div>
+</section>
+
+<section id="predictions" class="section">
+  <div class="panel">
+    <div class="section-title"><div><h2>Explainable predictions</h2>
+      <div class="muted">Predictions use rules, current readings and simulated history—not a trained AI model.</div></div>
+      <button onclick="renderPredictions()">Refresh analysis</button>
+    </div>
+    <div id="predictionList"></div>
+  </div>
+</section>
+
+<section id="activity" class="section">
+  <div class="panel">
+    <div class="section-title"><div><h2>Activity history</h2>
+      <div class="muted">Recent events are saved in this browser.</div></div>
+      <div class="actions">
+        <select id="historyFilter" onchange="renderHistory()">
+          <option value="all">All events</option><option value="info">Information</option>
+          <option value="warning">Warnings</option><option value="critical">Critical alerts</option>
+        </select>
+        <button onclick="clearHistory()">Clear history</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Time</th><th>Type</th><th>Event</th></tr></thead>
+        <tbody id="historyBody"></tbody></table>
+    </div>
+    <div id="historyEmpty" class="empty" hidden>No matching activity events.</div>
+  </div>
+</section>
+
+<footer>
+  Software-only prototype inspired by IoT-based holistic smart-home management.
+  All readings, loads, costs, forecasts and safety states are simulated.
+  Energy forecasts are illustrative, not guaranteed predictions. No real device control is provided.
+</footer>
+</main>
+</div>
+
+<script>
+"use strict";
+
+const KEY = "smartHomeIntelligenceComplete_v1";
+const defaultRooms = [
+  {id:"living",name:"Living Room",icon:"🛋️",temp:27,occupied:true,light:false,fan:false,ac:false},
+  {id:"bedroom",name:"Bedroom",icon:"🛏️",temp:26,occupied:false,light:false,fan:false,ac:false},
+  {id:"kitchen",name:"Kitchen",icon:"🍳",temp:29,occupied:true,light:false,fan:false,ac:false},
+  {id:"study",name:"Study Room",icon:"💻",temp:30,occupied:false,light:false,fan:false,ac:false}
+];
+
+function defaults() {
+  return {
+    rooms:defaultRooms.map(r=>({...r})),
+    auto:true,fanThreshold:28,acThreshold:31,targetTemp:25,rate:8,
+    gas:false,fridgeTemp:4,fridgeFault:false,mains:true,
+    battery:100,locked:true,tv:false,energy:0,
+    history:[],chart:[],lastTick:Date.now(),lastPower:0
+  };
+}
+
+function loadState() {
+  try {
+    const saved=JSON.parse(localStorage.getItem(KEY));
+    if (!saved || !Array.isArray(saved.rooms) || saved.rooms.length!==4) return defaults();
+    const s={...defaults(),...saved};
+    s.rooms=s.rooms.map((r,i)=>({...defaultRooms[i],...r}));
+    s.history=Array.isArray(s.history)?s.history.slice(0,300):[];
+    s.chart=Array.isArray(s.chart)?s.chart.slice(-60):[];
+    return s;
+  } catch(e) { return defaults(); }
+}
+
+let state=loadState();
+
+function persist() {
+  try {
+    localStorage.setItem(KEY,JSON.stringify(state));
+    document.getElementById("saveStatus").textContent="Saved locally in this browser";
+  } catch(e) {
+    document.getElementById("saveStatus").textContent="Local storage unavailable or full";
+  }
+}
+
+function log(message,type="info") {
+  state.history.unshift({
+    time:new Date().toLocaleString(),
+    type,message
+  });
+  state.history=state.history.slice(0,300);
+}
+
+function settingsFromUI() {
+  return {
+    fanThreshold:Number(document.getElementById("fanThreshold").value),
+    acThreshold:Number(document.getElementById("acThreshold").value),
+    targetTemp:Number(document.getElementById("targetTemp").value),
+    rate:Number(document.getElementById("electricityRate").value)
+  };
+}
+
+function syncSettingsUI() {
+  for(const id of ["fanThreshold","acThreshold","targetTemp","electricityRate"]) {
+    const key=id==="electricityRate"?"rate":id;
+    document.getElementById(id).value=state[key];
+  }
+  document.getElementById("autoMode").checked=state.auto;
+}
+
+function applyRoomRule(r) {
+  if(!state.auto) return;
+  const old=[r.light,r.fan,r.ac].join(",");
+  r.light=r.occupied;
+  r.fan=r.occupied && r.temp>=state.fanThreshold;
+  if(!r.occupied) r.ac=false;
+  else if(r.ac) r.ac=r.temp>state.targetTemp;
+  else r.ac=r.temp>=state.acThreshold;
+  if(old!==[r.light,r.fan,r.ac].join(",")) {
+    // Avoid filling history with identical readings.
+    if(!state._suppressRuleLog) log(r.name+" automation updated appliance states.");
+  }
+}
+
+function totalPower() {
+  if(!state.mains) return 0;
+  let p=120; // Assumed refrigerator load
+  for(const r of state.rooms) {
+    if(r.light) p+=12;
+    if(r.fan) p+=70;
+    if(r.ac) p+=1200;
+  }
+  if(state.tv && state.rooms.some(r=>r.occupied)) p+=100;
+  return p;
+}
+
+function roomHTML(r) {
+  return `<article class="panel">
+    <div class="room-head">
+      <div><div class="room-icon">${r.icon}</div><h3>${r.name}</h3>
+      <div class="muted">${r.occupied?"Occupied":"Unoccupied"}</div></div>
+      <span class="pill ${r.occupied?"":"warn"}">${r.occupied?"IN USE":"EMPTY"}</span>
+    </div>
+    <div class="temp">${r.temp.toFixed(1)}°C</div>
+    <div class="muted">Simulated temperature</div>
+    <div class="devices">
+      ${deviceHTML(r.id,"light","💡 Light",r.light)}
+      ${deviceHTML(r.id,"fan","🌀 Fan",r.fan)}
+      ${deviceHTML(r.id,"ac","❄️ AC",r.ac)}
+    </div>
+    <div class="room-actions">
+      <button onclick="occupancy('${r.id}')">${r.occupied?"Set empty":"Set occupied"}</button>
+      <button onclick="adjustTemp('${r.id}',-1)">− 1°C</button>
+      <button onclick="adjustTemp('${r.id}',1)">+ 1°C</button>
+    </div>
+  </article>`;
+}
+
+function deviceHTML(id,key,name,on) {
+  return `<div class="device"><span>${name}</span>
+    <span><span class="pill ${on?"":"neutral"}">${on?"ON":"OFF"}</span>
+    <button onclick="manualDevice('${id}','${key}')">Toggle</button></span></div>`;
+}
+
+function occupancy(id) {
+  const r=state.rooms.find(x=>x.id===id);
+  r.occupied=!r.occupied;
+  if(!r.occupied) state.tv=false;
+  log(r.name+" set to "+(r.occupied?"occupied":"empty")+".");
+  applyRoomRule(r);
+  render();
+}
+
+function adjustTemp(id,delta) {
+  const r=state.rooms.find(x=>x.id===id);
+  r.temp=Math.max(15,Math.min(40,r.temp+delta));
+  log(r.name+" simulated temperature changed to "+r.temp.toFixed(1)+"°C.");
+  applyRoomRule(r);
+  render();
+}
+
+function manualDevice(id,key) {
+  const r=state.rooms.find(x=>x.id===id);
+  if(state.auto) {
+    log("Manual control requires automatic mode to be paused. No change made.","warning");
+    alert("Pause automatic rules before manually toggling a device.");
+    render();
+    return;
+  }
+  r[key]=!r[key];
+  log(r.name+" "+key+" manually set "+(r[key]?"ON":"OFF")+".");
+  render();
+}
+
+function changeAuto() {
+  state.auto=document.getElementById("autoMode").checked;
+  log("Automatic rules "+(state.auto?"enabled.":"paused."));
+  if(state.auto) state.rooms.forEach(applyRoomRule);
+  render();
+}
+
+function applySettings() {
+  const s=settingsFromUI();
+  if(!Number.isFinite(s.fanThreshold)||s.fanThreshold<16||s.fanThreshold>38||
+     !Number.isFinite(s.acThreshold)||s.acThreshold<18||s.acThreshold>40||
+     !Number.isFinite(s.targetTemp)||s.targetTemp<16||s.targetTemp>30||
+     !Number.isFinite(s.rate)||s.rate<0||s.rate>100) {
+    alert("Enter valid values within the displayed ranges.");
+    syncSettingsUI();
+    return;
+  }
+  if(s.acThreshold<=s.targetTemp) {
+    alert("The AC start threshold must be higher than its target temperature.");
+    return;
+  }
+  Object.assign(state,s);
+  state.auto=document.getElementById("autoMode").checked;
+  if(state.auto) state.rooms.forEach(applyRoomRule);
+  log("Automation settings updated.");
+  render();
+}
+
+function restoreAutomation() {
+  state.fanThreshold=28;state.acThreshold=31;state.targetTemp=25;state.rate=8;
+  state.auto=true;
+  state.rooms.forEach(applyRoomRule);
+  syncSettingsUI();
+  log("Default automation settings restored.");
+  render();
+}
+
+function toggleGas() {
+  state.gas=!state.gas;
+  log(state.gas?"SIMULATED GAS LEAK ALERT activated.":"Simulated gas alert cleared.",state.gas?"critical":"info");
+  render();
+  if(state.gas) alert("SIMULATED GAS LEAK\nSoftware test only. This does not detect a real gas leak.");
+}
+
+function toggleFridge() {
+  state.fridgeFault=!state.fridgeFault;
+  state.fridgeTemp=state.fridgeFault?10:4;
+  log(state.fridgeFault?"Simulated fridge temperature fault.":"Simulated fridge temperature restored.",state.fridgeFault?"warning":"info");
+  render();
+}
+
+function toggleMains() {
+  state.mains=!state.mains;
+  if(!state.mains) state.battery=Math.max(0,state.battery-10);
+  log(state.mains?"Simulated mains restored.":"Simulated mains failure; UPS backup active.",state.mains?"info":"warning");
+  render();
+}
+
+function toggleLock() {
+  state.locked=!state.locked;
+  log("Simulated door "+(state.locked?"locked.":"unlocked."),state.locked?"info":"warning");
+  render();
+}
+
+function toggleBattery() {
+  state.battery=state.battery>20?15:100;
+  log("Simulated UPS battery set to "+state.battery+"%.",state.battery<=20?"warning":"info");
+  render();
+}
+
+function simulate() {
+  const previous=totalPower();
+  const now=Date.now();
+  const elapsed=Math.min(Math.max(0,(now-state.lastTick)/3600000),0.25);
+  state.energy+=previous*elapsed/1000;
+  state.lastTick=now;
+  state._suppressRuleLog=false;
+  for(const r of state.rooms) {
+    if(state.auto) {
+      if(Math.random()<0.22) r.occupied=!r.occupied;
+      r.temp=Math.max(20,Math.min(36,r.temp+(Math.random()-0.48)*1.6));
+      applyRoomRule(r);
+    }
+  }
+  if(!state.rooms.some(r=>r.occupied)) state.tv=false;
+  const watts=totalPower();
+  state.chart.push({time:Date.now(),watts});
+  state.chart=state.chart.slice(-60);
+  log("Simulation step completed. Estimated load: "+watts+" W.");
+  render();
+}
+
+function renderNeeds() {
+  const items=[];
+  for(const r of state.rooms) {
+    const comfort=!r.occupied||(r.light&&(r.temp<state.fanThreshold||r.fan)&&
+      (r.temp<state.acThreshold||r.ac));
+    items.push({name:r.name+" comfort",ok:comfort,
+      detail:r.occupied?"Occupancy and temperature rules":"Room unoccupied; comfort automation not required"});
+  }
+  items.push({name:"Food storage",ok:!state.fridgeFault&&state.fridgeTemp>=0&&state.fridgeTemp<=5,
+    detail:"Simulated fridge "+state.fridgeTemp.toFixed(1)+"°C"});
+  items.push({name:"Power continuity",ok:state.mains||state.battery>20,
+    detail:state.mains?"Mains available":"Backup battery "+state.battery+"%"});
+  items.push({name:"Door security",ok:state.locked,detail:state.locked?"Door locked":"Door unlocked"});
+  const score=Math.round(items.filter(x=>x.ok).length/items.length*100);
+  document.getElementById("satisfaction").textContent=score+"%";
+  document.getElementById("satisfactionText").textContent=score===100?"All configured demo needs met":"One or more needs unmet";
+  document.getElementById("needsList").innerHTML=items.map(x=>
+    `<div class="alert ${x.ok?"ok":"warn"}"><strong>${x.ok?"✓":"!"} ${x.name}</strong><span class="muted">${x.detail}</span></div>`
+  ).join("");
+  document.getElementById("safetyNote").textContent=state.gas?
+    "CRITICAL: simulated gas leak is active. Safety is separate from the needs score.":
+    "Safety events are evaluated separately and do not disappear when the satisfaction score is high.";
+}
+
+function renderAlerts() {
+  const a=[];
+  if(state.gas) a.push({level:"bad",title:"🚨 SIMULATED GAS LEAK",text:"Demo emergency condition active. No real sensor is connected."});
+  else a.push({level:"ok",title:"Gas simulation normal",text:"No simulated gas alert is active."});
+  if(state.fridgeFault||state.fridgeTemp<0||state.fridgeTemp>5)
+    a.push({level:"warn",title:"Refrigerator temperature warning",text:"Simulated reading: "+state.fridgeTemp+"°C."});
+  else a.push({level:"ok",title:"Refrigerator status normal",text:"Simulated reading: "+state.fridgeTemp+"°C."});
+  if(!state.mains) a.push({level:state.battery<=20?"bad":"warn",title:"Mains power unavailable",text:"Simulated UPS backup. Battery "+state.battery+"%."});
+  if(state.battery<=20) a.push({level:"warn",title:"UPS battery low",text:"Simulated battery remaining: "+state.battery+"%."});
+  if(!state.locked) a.push({level:"warn",title:"Door unlocked",text:"Simulated lock status."});
+  if(!a.some(x=>x.level==="bad"||x.level==="warn"))
+    a.push({level:"ok",title:"No active demo warnings",text:"All simulated safety checks are within configured limits."});
+  document.getElementById("alerts").innerHTML=a.map(x=>
+    `<div class="alert ${x.level}"><strong>${x.title}</strong>${x.text}</div>`).join("");
+  const critical=state.gas||(!state.mains&&state.battery<=20);
+  const warning=state.fridgeFault||state.fridgeTemp<0||state.fridgeTemp>5||!state.locked||!state.mains||state.battery<=20;
+  const badge=document.getElementById("homeBadge");
+  badge.textContent=critical?"ATTENTION REQUIRED":warning?"CHECK DEVICES":"SYSTEM NORMAL";
+  badge.className="pill "+(critical?"bad":warning?"warn":"");
+  document.getElementById("fridgeSummary").textContent=state.fridgeTemp+"°C";
+  document.getElementById("mainsSummary").textContent=state.mains?"Available":"Backup";
+  document.getElementById("lockSummary").textContent=state.locked?"Locked":"Unlocked";
+}
+
+function renderEnergy() {
+  const watts=totalPower();
+  document.getElementById("power").textContent=watts.toLocaleString()+" W";
+  document.getElementById("energy").textContent=state.energy.toFixed(3)+" kWh";
+  const avg=state.chart.length?state.chart.reduce((s,x)=>s+x.watts,0)/state.chart.length:watts;
+  const projected=avg*24/1000;
+  document.getElementById("projected").textContent=projected.toFixed(2)+" kWh";
+  document.getElementById("cost").textContent="₹"+(projected*state.rate).toFixed(2);
+  document.getElementById("energyInsight").textContent=watts>=1500?
+    "High simulated load: inspect whether AC usage is necessary in occupied rooms.":
+    watts>0?"Current simulated load is moderate under the demo assumptions.":
+    "No mains-powered load is currently reported. Run a simulation to collect readings.";
+  const loads=[];
+  for(const r of state.rooms) {
+    if(r.light) loads.push({name:r.name+" light",w:12});
+    if(r.fan) loads.push({name:r.name+" fan",w:70});
+    if(r.ac) loads.push({name:r.name+" AC",w:1200});
+  }
+  if(state.mains) loads.push({name:"Refrigerator (assumed)",w:120});
+  if(state.tv&&state.rooms.some(r=>r.occupied)) loads.push({name:"Television (assumed)",w:100});
+  document.getElementById("loadBreakdown").innerHTML=loads.length?loads.map(x=>
+    `<div class="meter-row"><div class="meter-label"><span>${x.name}</span><strong>${x.w} W</strong></div>
+    <div class="meter"><div style="width:${Math.min(100,x.w/1200*100)}%"></div></div></div>`
+  ).join(""):"<div class='empty'>No active loads.</div>";
+  drawChart();
+}
+
+function drawChart() {
+  const c=document.getElementById("chart"),rect=c.getBoundingClientRect();
+  if(!rect.width)return;
+  const ratio=window.devicePixelRatio||1;
+  c.width=rect.width*ratio;c.height=225*ratio;
+  const ctx=c.getContext("2d");ctx.scale(ratio,ratio);
+  const w=rect.width,h=225,data=state.chart;
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle="#293b55";ctx.fillStyle="#9bacc4";ctx.font="11px Arial";
+  for(let i=0;i<5;i++){
+    const y=15+(h-40)*i/4;
+    ctx.beginPath();ctx.moveTo(36,y);ctx.lineTo(w-8,y);ctx.stroke();
+  }
+  if(data.length<2){
+    ctx.fillText("Run simulation to collect readings.",12,35);return;
+  }
+  const max=Math.max(1500,...data.map(x=>x.watts));
+  ctx.fillText(max+" W",3,12);ctx.fillText("0 W",12,h-19);
+  ctx.strokeStyle="#76b5ff";ctx.lineWidth=2.5;ctx.beginPath();
+  data.forEach((p,i)=>{
+    const x=36+(w-48)*i/(data.length-1);
+    const y=15+(h-40)*(1-p.watts/max);
+    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+}
+
+function renderPredictions() {
+  const avg=state.chart.length?state.chart.reduce((s,x)=>s+x.watts,0)/state.chart.length:totalPower();
+  const items=[];
+  const acs=state.rooms.filter(r=>r.ac).length;
+  if(acs>=2) items.push({level:"warn",title:"Possible high energy use",
+    why:acs+" rooms currently have simulated AC usage.",action:"Check occupancy and AC target settings to see whether any usage is unnecessary."});
+  else items.push({level:"ok",title:"No multi-room AC surge detected",
+    why:acs+" rooms currently have AC enabled.",action:"Continue collecting readings to improve the illustrative trend."});
+  if(state.gas) items.push({level:"bad",title:"Critical simulated safety event",
+    why:"The gas test flag is active.",action:"Clear the demo test when finished. This alert is not a real detector."});
+  if(!state.mains&&state.battery<=20) items.push({level:"bad",title:"Simulated backup power risk",
+    why:"Mains is unavailable and the battery is at "+state.battery+"%.",action:"Restore simulated mains power for the demo."});
+  if(state.rooms.some(r=>r.occupied&&r.temp>=state.acThreshold&&!r.ac&&state.auto))
+    items.push({level:"warn",title:"Comfort rule may be unmet",
+      why:"At least one occupied room exceeds the AC start threshold without AC enabled.",action:"Check the AC target, threshold, and automatic mode."});
+  if(state.fridgeTemp>5||state.fridgeFault)
+    items.push({level:"warn",title:"Fridge temperature needs attention",
+      why:"The simulated fridge reading is "+state.fridgeTemp+"°C.",action:"Restore the normal demo value or inspect the rule used for this test."});
+  if(avg>=1500) items.push({level:"warn",title:"High load trend",
+    why:"Average recent simulated power is "+Math.round(avg)+" W.",action:"Inspect appliance-wise loads and adjust the demo automation."});
+  if(!items.length) items.push({level:"ok",title:"No rule-based warning detected",
+    why:"Current simulated readings did not trigger any configured prediction rule.",action:"Run more simulations to explore different conditions."});
+  document.getElementById("predictionList").innerHTML=items.map(x=>
+    `<div class="alert ${x.level}"><strong>${x.title}</strong>
+    <div>${x.why}</div><div class="muted" style="margin-top:5px">Suggested action: ${x.action}</div></div>`
+  ).join("");
+}
+
+function renderHistory() {
+  const filter=document.getElementById("historyFilter").value;
+  const rows=state.history.filter(x=>filter==="all"||x.type===filter).slice(0,100);
+  document.getElementById("historyBody").innerHTML=rows.map(x=>
+    `<tr><td>${escapeHTML(x.time)}</td><td><span class="pill ${x.type==="critical"?"bad":x.type==="warning"?"warn":"neutral"}">${escapeHTML(x.type)}</span></td><td>${escapeHTML(x.message)}</td></tr>`
+  ).join("");
+  document.getElementById("historyEmpty").hidden=rows.length!==0;
+}
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function clearHistory() {
+  if(!confirm("Clear all saved activity history?"))return;
+  state.history=[];log("Activity history cleared.");render();
+}
+
+function exportCSV() {
+  const rows=[["Timestamp","Type","Event"],...state.history.map(x=>[x.time,x.type,x.message])];
+  const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="smart-home-activity.csv";
+  a.click();URL.revokeObjectURL(url);
+}
+
+function resetDemo() {
+  if(!confirm("Reset rooms, settings, readings and saved activity?"))return;
+  state=defaults();
+  state.rooms.forEach(applyRoomRule);
+  syncSettingsUI();
+  log("Demo state reset.");
+  render();
+}
+
+function render() {
+  document.getElementById("occupied").textContent=state.rooms.filter(r=>r.occupied).length+" / 4";
+  document.getElementById("avgTemp").textContent=(state.rooms.reduce((s,r)=>s+r.temp,0)/4).toFixed(1)+"°C";
+  document.getElementById("modeBadge").textContent=state.auto?"AUTO MODE":"MANUAL MODE";
+  document.getElementById("modeBadge").className="pill "+(state.auto?"":"warn");
+  document.getElementById("roomGrid").innerHTML=state.rooms.map(roomHTML).join("");
+  renderNeeds();renderAlerts();renderEnergy();renderPredictions();renderHistory();persist();
+}
+
+function updateClock() {
+  document.getElementById("clock").textContent=new Date().toLocaleString();
+}
+
+state.rooms.forEach(applyRoomRule);
+syncSettingsUI();
+if(!state.history.length)log("Smart Home Intelligence demo started.");
+state.lastTick=Date.now();
+render();updateClock();
+setInterval(updateClock,1000);
+window.addEventListener("resize",drawChart);
+
+// Collect data only when the user explicitly runs a simulation.
+</script>
+</body>
+</html>
